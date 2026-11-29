@@ -1,0 +1,45 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      PORT: 5002
+      MONGO_URI: mongodb://mongo:27017/meetlite
+      JWT_ACCESS_SECRET: local-docker-access-secret-change-before-sharing
+      JWT_REFRESH_SECRET: local-docker-refresh-secret-change-before-sharing
+      CLIENT_ORIGIN: http://127.0.0.1:8080
+      BCRYPT_ROUNDS: 10
+    depends_on:
+      mongo:
+        condition: service_healthy
+    expose:
+      - "5002"
+
+  client:
+    build:
+      context: .
+      dockerfile: docker/client.Dockerfile
+      args:
+        VITE_API_BASE: /api
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+
+volumes:
+  mongo_data:

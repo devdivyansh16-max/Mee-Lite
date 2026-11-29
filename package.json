@@ -1,0 +1,29 @@
+{
+  "name": "meetlite-capstone",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MeetLite — a lightweight MERN meeting app with realtime chat and attendance reports.",
+  "author": "Divyansh Sharma",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "concurrently -n server,client -c blue,magenta \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server start",
+    "seed": "npm --prefix server run seed",
+    "test": "npm --prefix server test",
+    "audit": "npm audit"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
